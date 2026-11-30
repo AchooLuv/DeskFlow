@@ -52,7 +52,7 @@ DeskFlow 是一个**免费、开源、轻量的 Windows 10/11 动态壁纸引擎
 
 首次启动会把内置播放组件释放到 `%LOCALAPPDATA%\DeskFlow\runtime\vlc-3.0.21-slim2`，约 40 MB；之后启动无需等待。如果该目录不可写，会自动回退到用户数据目录或 `%TEMP%\DeskFlow`。
 
-程序未购买代码签名证书，Windows SmartScreen 可能提示“未知发布者”。请核对 Releases 页面或 `RELEASE_NOTES.md` 中的 SHA-256 后运行。
+程序未购买代码签名证书，Windows SmartScreen 可能提示“未知发布者”。
 
 ## 使用教程：如何设置 Windows 动态壁纸
 
