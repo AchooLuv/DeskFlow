@@ -2,13 +2,7 @@
 
 DeskFlow 是一个**免费、开源、轻量的 Windows 10/11 动态壁纸引擎**。它可以把图片文件夹变成自动轮播的桌面壁纸，也可以把 MKV、MP4、AVI 等视频直接放到桌面，并让任务栏保持完全透明。
 
-它适合想要 **Windows 动态壁纸、视频壁纸、图片轮播壁纸、4K 桌面壁纸、低占用 Live Wallpaper** 的用户，也是 Wallpaper Engine、Lively Wallpaper 之外更轻量的免费替代方案。
-
 ![DeskFlow 动态壁纸引擎主界面](docs/screenshot.jpg)
-
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6)](https://github.com/AchooLuv/DeskFlow/releases)
-[![License](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE)
-[![Latest release](https://img.shields.io/github/v/release/AchooLuv/DeskFlow)](https://github.com/AchooLuv/DeskFlow/releases)
 
 ## DeskFlow 是什么
 
@@ -69,14 +63,6 @@ DeskFlow 是一个常驻托盘的 Windows 桌面壁纸工具：
 - 喜欢干净桌面，同时希望任务栏完全透明
 - 游戏本、办公本、低配置电脑，希望动态壁纸尽量少占资源
 
-## 为什么选择 DeskFlow
-
-- **轻量**：视频走 VLC 硬件解码，图片只解码一次并缓存，不做逐帧 GDI+ 绘制
-- **简单**：单文件 exe，内置播放引擎，不需要安装 VLC、.NET 运行时或额外解码器
-- **安静**：全屏程序、锁屏、电池模式下自动暂停，不抢游戏和视频的性能
-- **桌面级整合**：壁纸挂在桌面图标下方，任务栏默认完全透明
-- **无订阅、无广告、开源**：GPLv3，源码完全公开
-
 ## 下载与安装
 
 从 [GitHub Releases](https://github.com/AchooLuv/DeskFlow/releases/latest) 下载最新版：
@@ -108,7 +94,6 @@ DeskFlow 是一个常驻托盘的 Windows 桌面壁纸工具：
 | 本地视频壁纸 | 支持 | 支持 | 支持 |
 | 创意工坊 / 网页壁纸 | 不包含 | 支持 | 支持 |
 | 体积与依赖 | 单文件、内置 VLC | 较大 | .NET 应用 |
-| 多显示器 | 当前仅主显示器 | 支持 | 支持 |
 
 DeskFlow 不试图替代完整创意平台，而是为只需要**本地图片和视频动态壁纸**的用户提供一个更轻的免费选择。
 
@@ -132,26 +117,6 @@ DeskFlow 刻意保持简单，避免为了“动态壁纸”付出不必要的�
 - 全屏检测每 2 秒执行一次轻量系统查询；空闲时不进行高频重绘
 - 锁屏、全屏程序、电池模式会暂停视频/轮播
 - 任务栏透明使用系统窗口事件驱动，只在开始菜单、搜索浮层或 DeskFlow 自身窗口切换时重新应用，不做常驻轮询
-
-## 常见问题
-
-**需要安装 VLC 吗？**  
-不需要。VLC 3.0.21 播放组件已压缩内置于 `DeskFlow.exe`，首次启动自动释放。
-
-**支持哪些图片和视频格式？**  
-图片：WEBP、JPG/JPEG、PNG、BMP、GIF（静态首帧）。视频：MKV、MP4、AVI、MOV、WMV、WEBM、FLV、M4V、TS、MPG 等。
-
-**任务栏透明在 Windows 11 上为什么有时无效？**  
-Windows 11 22H2（22621.1343）之后，微软限制了第三方程序修改任务栏背景。DeskFlow 会尝试完全透明样式；如果系统接管了任务栏绘制，任务栏会保持系统默认外观。这是系统限制，不影响壁纸本身。
-
-**支持多显示器吗？**  
-当前版本只把壁纸铺在主显示器上；多显示器扩展桌面暂未支持。
-
-**和 Wallpaper Engine / Lively Wallpaper 有什么区别？**  
-DeskFlow 更小、更专注：只做图片轮播和视频壁纸，不内置创意工坊、网页壁纸或复杂插件系统。它适合只想要“视频/图片动态桌面”的用户。
-
-**Windows 动态壁纸会占用很多性能吗？**  
-DeskFlow 视频优先使用硬件解码，图片会缓存为屏幕尺寸；全屏游戏、锁屏和电池模式会自动暂停，空闲时不会持续高频重绘。
 
 ## 构建
 
@@ -209,5 +174,3 @@ It is a lightweight, simple alternative to Wallpaper Engine and Lively Wallpaper
 ## 许可
 
 DeskFlow 以 **GNU GPL v3** 发布。它动态加载 VLC 3.0.21（GPLv2+），并使用 libwebp 的 `dwebp`（BSD-3-Clause）。完整许可见 [LICENSE](LICENSE) 与 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)，程序“设置 → 开源许可”中也可查看。
-
-源码：<https://github.com/AchooLuv/DeskFlow>
