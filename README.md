@@ -4,8 +4,6 @@ DeskFlow 是一个**免费、开源、轻量的 Windows 10/11 动态壁纸引擎
 
 它适合想要 **Windows 动态壁纸、视频壁纸、图片轮播壁纸、4K 桌面壁纸、低占用 Live Wallpaper** 的用户，也是 Wallpaper Engine、Lively Wallpaper 之外更轻量的免费替代方案。
 
-关键词：Windows 动态壁纸、视频壁纸、图片轮播壁纸、桌面壁纸引擎、Live Wallpaper、Video Wallpaper、Wallpaper Engine 替代品、Lively Wallpaper 替代品、Windows 10 动态壁纸、Windows 11 动态壁纸。
-
 ![DeskFlow 动态壁纸引擎主界面](docs/screenshot.jpg)
 
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6)](https://github.com/AchooLuv/DeskFlow/releases)
@@ -23,14 +21,6 @@ DeskFlow 是一个常驻托盘的 Windows 桌面壁纸工具：
 - 单文件 exe，内置播放引擎，不需要安装 VLC 或额外解码器
 
 它不内置创意工坊、网页壁纸或复杂插件系统，专注于“图片轮播 + 视频壁纸 + 桌面整合”这一件事。
-
-## 截图
-
-![DeskFlow 图片轮播壁纸设置界面](docs/screenshot.jpg)
-
-![DeskFlow 视频动态壁纸设置界面](docs/screenshot-video.jpg)
-
-![DeskFlow 桌面与任务栏设置界面](docs/screenshot-settings.jpg)
 
 ## 核心功能
 
