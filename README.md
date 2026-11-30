@@ -60,7 +60,7 @@ DeskFlow 是一个**免费、开源、轻量的 Windows 10/11 动态壁纸引擎
 - 使用 Windows 自带的 .NET Framework 4.8，不需要单独安装 .NET
 - 不需要单独安装 VLC；播放引擎已内置
 
-开发构建见 [BUILD.md](BUILD.md)。
+开发构建见 [docs/BUILD.md](docs/BUILD.md)。
 
 ## 已知限制
 
