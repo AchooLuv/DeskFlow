@@ -54,29 +54,6 @@ DeskFlow 是一个**免费、开源、轻量的 Windows 10/11 动态壁纸引擎
 
 程序未购买代码签名证书，Windows SmartScreen 可能提示“未知发布者”。
 
-## 使用教程：如何设置 Windows 动态壁纸
-
-1. 双击 `DeskFlow.exe`
-2. **图片轮播**：选择图片文件夹，设置间隔，壁纸开始轮播
-3. **动态壁纸**：选择视频，调整倍率、音量或循环，壁纸开始播放
-4. 已配置两种壁纸后，点击左侧“图片轮播 / 动态壁纸”打开页面，再点“应用为壁纸”切换
-5. 关闭窗口后程序仍在托盘运行；右键托盘图标可以暂停、下一张或退出
-
-设置保存在 `%APPDATA%\DeskFlow\settings.json`，日志在 `%LOCALAPPDATA%\DeskFlow\DeskFlow.log`。
-
-## DeskFlow vs Wallpaper Engine vs Lively Wallpaper
-
-| | DeskFlow | Wallpaper Engine | Lively Wallpaper |
-| --- | --- | --- | --- |
-| 价格 | 免费 | 付费 | 免费 |
-| 开源 | 是（GPLv3） | 否 | 是 |
-| 本地图片轮播 | 支持 | 支持 | 支持 |
-| 本地视频壁纸 | 支持 | 支持 | 支持 |
-| 创意工坊 / 网页壁纸 | 不包含 | 支持 | 支持 |
-| 体积与依赖 | 单文件、内置 VLC | 较大 | .NET 应用 |
-
-DeskFlow 不试图替代完整创意平台，而是为只需要**本地图片和视频动态壁纸**的用户提供一个更轻的免费选择。
-
 ## 系统要求
 
 - **Windows 10（1809 及以上）/ Windows 11，64 位**
