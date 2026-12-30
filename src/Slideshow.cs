@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using Timer = System.Windows.Forms.Timer;
 
-namespace DeskFlow
+namespace VidFlow
 {
     internal sealed class Slideshow : IDisposable
     {

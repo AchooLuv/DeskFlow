@@ -4,7 +4,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace DeskFlow
+namespace VidFlow
 {
     internal class RoundedPanel : Panel
     {
@@ -120,17 +120,19 @@ namespace DeskFlow
         {
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            Color fill;
-            Color border;
-            Color text;
-            GetColors(out fill, out border, out text);
-
             RectangleF rect = new RectangleF(0.5f, 0.5f, Width - 1f, Height - 1f);
-            using (SolidBrush brush = new SolidBrush(fill))
-                Theme.FillRounded(g, brush, rect, Radius);
-            if (border.A > 0)
+            Color text;
+            if (Enabled)
             {
-                using (Pen pen = new Pen(border, 1f))
+                GetColors(out float strength, out text);
+                Theme.FillFlow(g, rect, Radius, strength, Style == UiButtonStyle.Danger);
+            }
+            else
+            {
+                text = Theme.TextDim;
+                using (SolidBrush brush = new SolidBrush(Theme.CardSoft))
+                    Theme.FillRounded(g, brush, rect, Radius);
+                using (Pen pen = new Pen(Theme.BorderSoft, 1f))
                     Theme.DrawRounded(g, pen, rect, Radius);
             }
 
@@ -144,45 +146,31 @@ namespace DeskFlow
             }
         }
 
-        private void GetColors(out Color fill, out Color border, out Color text)
+        private void GetColors(out float strength, out Color text)
         {
-            if (!Enabled)
-            {
-                fill = Theme.CardSoft;
-                border = Theme.BorderSoft;
-                text = Theme.TextDim;
-                return;
-            }
-
             switch (Style)
             {
                 case UiButtonStyle.Primary:
-                    fill = _pressed ? Theme.Blend(Theme.Accent, Color.Black, 0.15f) : (_hover ? Theme.AccentHover : Theme.Accent);
-                    border = Color.Transparent;
-                    text = Color.White;
+                    strength = _pressed ? 0.82f : (_hover ? 1f : 0.93f);
+                    text = Theme.OnFlow;
                     break;
                 case UiButtonStyle.Soft:
-                    fill = _pressed ? Theme.Blend(Theme.AccentSoft, Color.Black, 0.1f) : (_hover ? Theme.Blend(Theme.AccentSoft, Theme.Accent, 0.12f) : Theme.AccentSoft);
-                    border = Color.Transparent;
-                    text = Theme.AccentHover;
+                    strength = _pressed ? 0.2f : (_hover ? 0.36f : 0.28f);
+                    text = Theme.Text;
                     break;
                 case UiButtonStyle.Ghost:
-                    fill = _pressed ? Theme.CardHover : (_hover ? Theme.Blend(Theme.CardHover, Color.White, 0.025f) : Color.Transparent);
-                    border = Color.Transparent;
-                    text = _hover ? Theme.Text : Theme.TextMuted;
+                    strength = _pressed ? 0.07f : (_hover ? 0.19f : 0.11f);
+                    text = _hover ? Theme.Text : Theme.AccentHover;
                     break;
                 case UiButtonStyle.Danger:
-                    fill = _pressed ? Theme.Blend(Theme.CardHover, Theme.Danger, 0.16f) : (_hover ? Theme.Blend(Theme.CardHover, Theme.Danger, 0.1f) : Theme.CardSoft);
-                    border = _hover ? Theme.Blend(Theme.Border, Theme.Danger, 0.35f) : Theme.BorderSoft;
-                    text = Theme.Danger;
+                    strength = _pressed ? 0.1f : (_hover ? 0.29f : 0.16f);
+                    text = _hover ? Theme.Text : Theme.Danger;
                     break;
                 default:
-                    fill = _pressed ? Theme.Card : (_hover ? Theme.CardHover : Theme.CardSoft);
-                    border = _hover ? Theme.Blend(Theme.Border, Theme.Accent, 0.28f) : Theme.Border;
+                    strength = _pressed ? 0.11f : (_hover ? 0.25f : 0.17f);
                     text = Theme.Text;
                     break;
             }
-            if (_pressed && Style == UiButtonStyle.Secondary) fill = Theme.Card;
         }
 
     }
@@ -220,10 +208,8 @@ namespace DeskFlow
             g.SmoothingMode = SmoothingMode.AntiAlias;
             if (_hover)
             {
-                Color fill = _closeStyle ? Color.FromArgb(190, 40, 46) : Theme.CardHover;
-                if (_pressed) fill = Theme.Blend(fill, Color.Black, 0.15f);
-                using (SolidBrush brush = new SolidBrush(fill))
-                    Theme.FillRounded(g, brush, new RectangleF(2, 2, Width - 4, Height - 4), 7f);
+                Theme.FillFlow(g, new RectangleF(2, 2, Width - 4, Height - 4), 7f,
+                    _pressed ? 0.2f : 0.32f, _closeStyle);
             }
             Color color = _closeStyle && _hover ? Color.White : (_hover ? Theme.Text : Theme.TextMuted);
             TextRenderer.DrawText(g, Glyph ?? string.Empty, Theme.Icon12, ClientRectangle, color,
@@ -271,18 +257,16 @@ namespace DeskFlow
             RectangleF rect = new RectangleF(0.5f, 0.5f, Width - 1f, Height - 1f);
             if (_active)
             {
-                using (SolidBrush brush = new SolidBrush(Theme.AccentSoft))
-                    Theme.FillRounded(g, brush, rect, 9f);
+                Theme.FillFlow(g, rect, 9f, _hover ? 0.27f : 0.2f);
                 using (SolidBrush brush = new SolidBrush(Theme.Accent))
                     Theme.FillRounded(g, brush, new RectangleF(0, 12, 3, Height - 24), 1.5f);
             }
             else if (_hover)
             {
-                using (SolidBrush brush = new SolidBrush(Theme.Card))
-                    Theme.FillRounded(g, brush, rect, 9f);
+                Theme.FillFlow(g, rect, 9f, 0.11f);
             }
 
-            Color iconColor = _active ? Theme.AccentHover : (_hover ? Theme.Text : Theme.TextMuted);
+            Color iconColor = _active ? Theme.Accent : (_hover ? Theme.Text : Theme.TextMuted);
             Color textColor = _active ? Theme.Text : (_hover ? Theme.Text : Theme.TextMuted);
             TextRenderer.DrawText(g, Glyph ?? string.Empty, Theme.Icon16, new Rectangle(16, 0, 24, Height), iconColor,
                 TextFormatFlags.VerticalCenter | TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPadding);
@@ -344,13 +328,15 @@ namespace DeskFlow
         {
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            RectangleF track = new RectangleF(1, (Height - 24) / 2f, Width - 2, 24);
-            using (GraphicsPath path = Theme.RoundedRect(track, 12f))
-            using (SolidBrush brush = new SolidBrush(_checked ? Theme.Accent : Color.FromArgb(58, 65, 80)))
-                g.FillPath(brush, path);
-            float knobX = _checked ? Width - 21 : 3;
-            using (SolidBrush brush = new SolidBrush(_checked ? Color.White : Color.FromArgb(174, 182, 198)))
-                g.FillEllipse(brush, knobX, (Height - 18) / 2f, 18, 18);
+            RectangleF track = new RectangleF(1, (Height - 20) / 2f, Width - 2, 20);
+            if (_checked)
+                Theme.FillFlow(g, track, 10f, 0.93f);
+            else
+                using (SolidBrush brush = new SolidBrush(Theme.Track))
+                    Theme.FillRounded(g, brush, track, 10f);
+            float knobX = _checked ? Width - 18 : 4;
+            using (SolidBrush brush = new SolidBrush(_checked ? Theme.OnFlow : Theme.Text))
+                g.FillEllipse(brush, knobX, (Height - 14) / 2f, 14, 14);
         }
     }
 
@@ -439,7 +425,7 @@ namespace DeskFlow
             int left = 8;
             int right = Width - 8;
             int cy = Height / 2;
-            using (Pen pen = new Pen(Color.FromArgb(52, 59, 73), 4f))
+            using (Pen pen = new Pen(Theme.Track, 4f))
             {
                 pen.StartCap = LineCap.Round;
                 pen.EndCap = LineCap.Round;
@@ -454,9 +440,9 @@ namespace DeskFlow
                 pen.EndCap = LineCap.Round;
                 g.DrawLine(pen, left, cy, x, cy);
             }
-            using (SolidBrush brush = new SolidBrush(Color.White))
-                g.FillEllipse(brush, x - 7, cy - 7, 14, 14);
-            using (Pen pen = new Pen(Theme.Accent, 2f))
+            using (SolidBrush brush = new SolidBrush(Theme.Accent))
+                g.FillEllipse(brush, x - 8, cy - 8, 16, 16);
+            using (Pen pen = new Pen(Theme.Card, 2f))
                 g.DrawEllipse(pen, x - 6, cy - 6, 12, 12);
         }
     }
@@ -492,13 +478,9 @@ namespace DeskFlow
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             RectangleF rect = new RectangleF(0.5f, 0.5f, Width - 1f, Height - 1f);
-            Color fill = _selected ? Theme.AccentSoft : (_hover ? Theme.CardHover : Theme.CardSoft);
-            Color border = _selected ? Theme.Blend(Theme.Accent, Theme.Border, 0.45f) : Theme.BorderSoft;
-            Color text = _selected ? Theme.AccentHover : Theme.TextMuted;
-            using (SolidBrush brush = new SolidBrush(fill))
-                Theme.FillRounded(g, brush, rect, 7f);
-            using (Pen pen = new Pen(border, 1f))
-                Theme.DrawRounded(g, pen, rect, 7f);
+            float strength = _selected ? (_hover ? 1f : 0.93f) : (_hover ? 0.2f : 0.09f);
+            Theme.FillFlow(g, rect, 7f, strength);
+            Color text = _selected ? Theme.OnFlow : (_hover ? Theme.Text : Theme.TextMuted);
             TextRenderer.DrawText(g, Text ?? string.Empty, Font, ClientRectangle, text,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
         }
@@ -506,6 +488,7 @@ namespace DeskFlow
 
     internal class NumberField : Control
     {
+        private const int ButtonWidth = 30;
         private readonly TextBox _text;
         private int _minimum = 3;
         private int _maximum = 3600;
@@ -540,10 +523,10 @@ namespace DeskFlow
         {
             Width = 132;
             Height = 38;
-            BackColor = Theme.Background;
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
                      ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw |
                      ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent;
 
             _text = new TextBox();
             _text.BorderStyle = BorderStyle.None;
@@ -570,8 +553,7 @@ namespace DeskFlow
         private void LayoutText()
         {
             if (_text == null) return;
-            int side = 30;
-            _text.SetBounds(side + 2, (Height - _text.Height) / 2, Math.Max(20, Width - side * 2 - 4), _text.Height);
+            _text.SetBounds(ButtonWidth + 2, (Height - _text.Height) / 2, Math.Max(20, Width - ButtonWidth * 2 - 4), _text.Height);
         }
 
         protected virtual void OnValueChanged(EventArgs e)
@@ -602,8 +584,8 @@ namespace DeskFlow
 
         protected override void OnMouseMove(MouseEventArgs e)
         {
-            bool left = e.X < 30;
-            bool right = e.X > Width - 30;
+            bool left = e.X < ButtonWidth;
+            bool right = e.X > Width - ButtonWidth;
             if (left != _hoverMinus || right != _hoverPlus)
             {
                 _hoverMinus = left;
@@ -626,8 +608,8 @@ namespace DeskFlow
         {
             if (e.Button == MouseButtons.Left)
             {
-                if (e.X < 30) Value -= _step;
-                else if (e.X > Width - 30) Value += _step;
+                if (e.X < ButtonWidth) Value -= _step;
+                else if (e.X > Width - ButtonWidth) Value += _step;
                 else { _text.Focus(); _text.SelectAll(); }
             }
             base.OnMouseDown(e);
@@ -638,21 +620,25 @@ namespace DeskFlow
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             RectangleF rect = new RectangleF(0.5f, 0.5f, Width - 1f, Height - 1f);
+            const float radius = 8f;
+            float fillWidth = ButtonWidth + radius;
+            Theme.FillFlow(g, new RectangleF(rect.Left, rect.Top, fillWidth, rect.Height), radius, _hoverMinus ? 0.22f : 0.11f);
+            Theme.FillFlow(g, new RectangleF(rect.Right - fillWidth, rect.Top, fillWidth, rect.Height), radius, _hoverPlus ? 0.22f : 0.11f);
             using (SolidBrush brush = new SolidBrush(Theme.CardSoft))
-                Theme.FillRounded(g, brush, rect, 8f);
+                g.FillRectangle(brush, ButtonWidth, 1, Width - 2 * ButtonWidth, Height - 2);
             using (Pen pen = new Pen(Theme.Border, 1f))
-                Theme.DrawRounded(g, pen, rect, 8f);
+                Theme.DrawRounded(g, pen, rect, radius);
 
             Color minusColor = _hoverMinus ? Theme.Text : Theme.TextMuted;
             Color plusColor = _hoverPlus ? Theme.Text : Theme.TextMuted;
-            TextRenderer.DrawText(g, "-", Theme.H2, new Rectangle(0, 0, 30, Height), minusColor,
+            TextRenderer.DrawText(g, "-", Theme.H2, new Rectangle(0, 0, ButtonWidth, Height), minusColor,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
-            TextRenderer.DrawText(g, "+", Theme.H2, new Rectangle(Width - 30, 0, 30, Height), plusColor,
+            TextRenderer.DrawText(g, "+", Theme.H2, new Rectangle(Width - ButtonWidth, 0, ButtonWidth, Height), plusColor,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
             using (Pen pen = new Pen(Theme.BorderSoft, 1f))
             {
-                g.DrawLine(pen, 30, 9, 30, Height - 9);
-                g.DrawLine(pen, Width - 30, 9, Width - 30, Height - 9);
+                g.DrawLine(pen, ButtonWidth, 9, ButtonWidth, Height - 9);
+                g.DrawLine(pen, Width - ButtonWidth, 9, Width - ButtonWidth, Height - 9);
             }
         }
     }
@@ -679,12 +665,12 @@ namespace DeskFlow
         {
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            using (SolidBrush brush = new SolidBrush(Color.FromArgb(38, 45, 58)))
+            using (SolidBrush brush = new SolidBrush(Theme.Track))
                 Theme.FillRounded(g, brush, new RectangleF(0, 0, Width, Height), Height / 2f);
             float w = Width * (_value / 100f);
             if (w > 0.5f)
             {
-                using (LinearGradientBrush brush = new LinearGradientBrush(new RectangleF(0, 0, Math.Max(2, w), Height), Theme.Accent, Theme.Purple, 0f))
+                using (LinearGradientBrush brush = new LinearGradientBrush(new RectangleF(0, 0, Math.Max(2, w), Height), Theme.Accent, Theme.FlowBlue, 0f))
                     Theme.FillRounded(g, brush, new RectangleF(0, 0, Math.Max(2, w), Height), Height / 2f);
             }
         }
@@ -704,23 +690,7 @@ namespace DeskFlow
 
         protected override void OnPaint(PaintEventArgs e)
         {
-            Graphics g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            RectangleF rect = new RectangleF(0.5f, 0.5f, Width - 1, Height - 1);
-            using (LinearGradientBrush brush = new LinearGradientBrush(rect, Theme.Accent, Theme.Purple, 45f))
-            using (GraphicsPath path = Theme.RoundedRect(rect, Width * 0.27f))
-                g.FillPath(brush, path);
-
-            float cx = Width / 2f;
-            float cy = Height / 2f;
-            PointF[] triangle = new PointF[]
-            {
-                new PointF(cx - Width * 0.12f, cy - Height * 0.18f),
-                new PointF(cx - Width * 0.12f, cy + Height * 0.18f),
-                new PointF(cx + Width * 0.20f, cy)
-            };
-            using (SolidBrush brush = new SolidBrush(Color.White))
-                g.FillPolygon(brush, triangle);
+            AppIcon.DrawLogo(e.Graphics, ClientRectangle);
         }
     }
 
@@ -797,7 +767,7 @@ namespace DeskFlow
             {
                 g.SetClip(clip);
                 using (LinearGradientBrush fallback = new LinearGradientBrush(ClientRectangle,
-                    Color.FromArgb(28, 36, 54), Color.FromArgb(16, 20, 30), 35f))
+                    Theme.AccentSoft, Theme.Background, 35f))
                     g.FillRectangle(fallback, ClientRectangle);
 
                 if (_image != null)
@@ -819,11 +789,11 @@ namespace DeskFlow
 
                 using (LinearGradientBrush shade = new LinearGradientBrush(
                     new RectangleF(0, Height * 0.35f, Width, Height * 0.65f),
-                    Color.FromArgb(0, 0, 0, 0), Color.FromArgb(210, 5, 7, 11), 90f))
+                    Color.FromArgb(0, Theme.Black), Color.FromArgb(210, Theme.Black), 90f))
                     g.FillRectangle(shade, 0, Height * 0.35f, Width, Height * 0.65f);
             }
 
-            using (Pen pen = new Pen(Color.FromArgb(255, 52, 60, 78), 1f))
+            using (Pen pen = new Pen(Theme.Border, 1f))
                 Theme.DrawRounded(g, pen, outer, 12f);
 
             if (!string.IsNullOrEmpty(_badge))
@@ -831,7 +801,7 @@ namespace DeskFlow
                 Size badgeText = TextRenderer.MeasureText(_badge, Theme.SmallBold, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPadding);
                 int bw = badgeText.Width + 30;
                 RectangleF pill = new RectangleF(14, 14, bw, 26);
-                using (SolidBrush brush = new SolidBrush(Color.FromArgb(180, 10, 14, 20)))
+                using (SolidBrush brush = new SolidBrush(Color.FromArgb(190, Theme.Black)))
                     Theme.FillRounded(g, brush, pill, 13f);
                 using (SolidBrush dot = new SolidBrush(_badgeColor))
                     g.FillEllipse(dot, 24, 24, 6, 6);
@@ -858,7 +828,7 @@ namespace DeskFlow
             {
                 float size = 38;
                 RectangleF circle = new RectangleF(Width - size - 14, 14, size, size);
-                using (SolidBrush brush = new SolidBrush(Color.FromArgb(150, 8, 12, 18)))
+                using (SolidBrush brush = new SolidBrush(Color.FromArgb(150, Theme.Black)))
                     g.FillEllipse(brush, circle);
                 using (SolidBrush brush = new SolidBrush(Color.White))
                 {
@@ -879,7 +849,7 @@ namespace DeskFlow
                 TextRenderer.DrawText(g, title, Theme.H3, new Rectangle(16, titleY, textWidth, 24), Theme.Text,
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
             if (!string.IsNullOrEmpty(subtitle))
-                TextRenderer.DrawText(g, subtitle, Theme.Small, new Rectangle(16, titleY + 24, textWidth, 20), Color.FromArgb(210, 226, 232, 242),
+                TextRenderer.DrawText(g, subtitle, Theme.Small, new Rectangle(16, titleY + 24, textWidth, 20), Theme.Text,
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
         }
 
@@ -899,7 +869,6 @@ namespace DeskFlow
     internal class SettingRow : Control
     {
         private readonly ToggleSwitch _toggle;
-        private bool _hover;
 
         public string Title { get; set; }
         public string Description { get; set; }
@@ -938,9 +907,6 @@ namespace DeskFlow
             if (_toggle != null) _toggle.Location = new Point(Width - _toggle.Width - 2, (Height - _toggle.Height) / 2);
         }
 
-        protected override void OnMouseEnter(EventArgs e) { _hover = true; Invalidate(); base.OnMouseEnter(e); }
-        protected override void OnMouseLeave(EventArgs e) { _hover = false; Invalidate(); base.OnMouseLeave(e); }
-
         protected override void OnClick(EventArgs e)
         {
             _toggle.Checked = !_toggle.Checked;
@@ -950,11 +916,6 @@ namespace DeskFlow
         protected override void OnPaint(PaintEventArgs e)
         {
             Graphics g = e.Graphics;
-            if (_hover)
-            {
-                using (SolidBrush brush = new SolidBrush(Color.FromArgb(14, 255, 255, 255)))
-                    g.FillRectangle(brush, ClientRectangle);
-            }
             int textWidth = Math.Max(20, Width - _toggle.Width - 24);
             TextRenderer.DrawText(g, Theme.Ellipsis(Title, Theme.BodyBold, textWidth), Theme.BodyBold,
                 new Rectangle(2, 10, textWidth, 22), Theme.Text,
@@ -967,6 +928,7 @@ namespace DeskFlow
 
     internal class ToastControl : Control
     {
+        private const float Radius = 9f;
         private readonly Timer _timer;
         private string _text = string.Empty;
         private bool _error;
@@ -974,13 +936,20 @@ namespace DeskFlow
         public ToastControl()
         {
             Visible = false;
-            Height = 38;
-            Width = 220;
-            BackColor = Theme.Background;
+            BackColor = Theme.CardHover;
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
                      ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            Size = new Size(220, 38);
             _timer = new Timer { Interval = 2400 };
             _timer.Tick += delegate { _timer.Stop(); Visible = false; };
+        }
+
+        protected override void OnSizeChanged(EventArgs e)
+        {
+            base.OnSizeChanged(e);
+            // Clip the window itself so the page underneath shows at the corners.
+            using (GraphicsPath path = Theme.RoundedRect(ClientRectangle, Radius))
+                Region = new Region(path);
         }
 
         protected override void Dispose(bool disposing)
@@ -1014,10 +983,8 @@ namespace DeskFlow
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             RectangleF rect = new RectangleF(0.5f, 0.5f, Width - 1, Height - 1);
-            using (SolidBrush brush = new SolidBrush(Color.FromArgb(245, 26, 31, 42)))
-                Theme.FillRounded(g, brush, rect, 9f);
             using (Pen pen = new Pen(_error ? Theme.Blend(Theme.Danger, Theme.Border, 0.45f) : Theme.Border, 1f))
-                Theme.DrawRounded(g, pen, rect, 9f);
+                Theme.DrawRounded(g, pen, rect, Radius - 0.5f);
             using (SolidBrush dot = new SolidBrush(_error ? Theme.Danger : Theme.Success))
                 g.FillEllipse(dot, 14, Height / 2f - 3, 6, 6);
             TextRenderer.DrawText(g, _text, Theme.SmallBold, new Rectangle(26, 0, Width - 32, Height),

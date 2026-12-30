@@ -4,28 +4,32 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.Windows.Forms;
 
-namespace DeskFlow
+namespace VidFlow
 {
     internal static class Theme
     {
-        public static readonly Color Background = Color.FromArgb(12, 14, 19);
-        public static readonly Color Sidebar = Color.FromArgb(15, 18, 24);
-        public static readonly Color Card = Color.FromArgb(22, 26, 35);
-        public static readonly Color CardHover = Color.FromArgb(28, 33, 44);
-        public static readonly Color CardSoft = Color.FromArgb(18, 22, 30);
-        public static readonly Color Border = Color.FromArgb(36, 42, 54);
-        public static readonly Color BorderSoft = Color.FromArgb(29, 34, 44);
-        public static readonly Color Text = Color.FromArgb(242, 245, 250);
-        public static readonly Color TextMuted = Color.FromArgb(141, 150, 168);
-        public static readonly Color TextDim = Color.FromArgb(96, 105, 122);
-        public static readonly Color Accent = Color.FromArgb(86, 139, 255);
-        public static readonly Color AccentHover = Color.FromArgb(110, 158, 255);
-        public static readonly Color AccentSoft = Color.FromArgb(30, 45, 78);
-        public static readonly Color Purple = Color.FromArgb(145, 112, 255);
-        public static readonly Color Success = Color.FromArgb(65, 209, 154);
-        public static readonly Color Warning = Color.FromArgb(242, 184, 75);
-        public static readonly Color Danger = Color.FromArgb(255, 107, 107);
-        public static readonly Color Black = Color.FromArgb(8, 10, 14);
+        public static readonly Color Background = Color.FromArgb(18, 22, 25);
+        public static readonly Color Sidebar = Color.FromArgb(23, 28, 32);
+        public static readonly Color Card = Color.FromArgb(30, 37, 42);
+        public static readonly Color CardHover = Color.FromArgb(45, 52, 56);
+        public static readonly Color CardSoft = Color.FromArgb(23, 29, 33);
+        public static readonly Color Border = Color.FromArgb(48, 57, 63);
+        public static readonly Color BorderSoft = Color.FromArgb(41, 49, 55);
+        public static readonly Color Track = Color.FromArgb(70, 85, 95);
+        public static readonly Color Text = Color.FromArgb(240, 245, 246);
+        public static readonly Color TextMuted = Color.FromArgb(166, 181, 190);
+        public static readonly Color TextDim = Color.FromArgb(138, 155, 165);
+
+        public static readonly Color Accent = Color.FromArgb(114, 227, 206);
+        public static readonly Color AccentHover = Color.FromArgb(144, 239, 221);
+        public static readonly Color AccentSoft = Blend(Card, Accent, 0.15f);
+        public static readonly Color FlowBlue = Color.FromArgb(56, 166, 250);
+        public static readonly Color FlowIndigo = Color.FromArgb(80, 86, 234);
+        public static readonly Color OnFlow = Color.FromArgb(7, 23, 42);
+        public static readonly Color Success = Color.FromArgb(114, 240, 188);
+        public static readonly Color Warning = Color.FromArgb(255, 190, 100);
+        public static readonly Color Danger = Color.FromArgb(255, 152, 152);
+        public static readonly Color Black = Color.FromArgb(8, 12, 14);
 
         public static readonly string UiFamily;
         public static readonly string IconFamily;
@@ -109,6 +113,23 @@ namespace DeskFlow
         {
             using (GraphicsPath path = RoundedRect(rect, radius))
                 g.FillPath(brush, path);
+        }
+
+        public static void FillFlow(Graphics g, RectangleF rect, float radius, float strength, bool danger = false)
+        {
+            // Lighten the blue end of the logo gradient so dark button labels stay legible.
+            Color start = danger ? Danger : Color.FromArgb(82, 255, 218);
+            Color middle = danger ? Color.FromArgb(255, 106, 139) : Color.FromArgb(69, 210, 235);
+            Color end = danger ? Color.FromArgb(234, 90, 146) : Blend(FlowIndigo, Color.White, 0.34f);
+            using (LinearGradientBrush brush = new LinearGradientBrush(rect, start, end, 18f))
+            {
+                brush.InterpolationColors = new ColorBlend
+                {
+                    Colors = new[] { Blend(CardSoft, start, strength), Blend(CardSoft, middle, strength), Blend(CardSoft, end, strength) },
+                    Positions = new[] { 0f, 0.46f, 1f }
+                };
+                FillRounded(g, brush, rect, radius);
+            }
         }
 
         public static void DrawRounded(Graphics g, Pen pen, RectangleF rect, float radius)

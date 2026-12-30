@@ -1,7 +1,7 @@
-DeskFlow 1.0.0 — Third-Party Notices
-=====================================
+VidFlow — Third-Party Notices
+=============================
 
-DeskFlow itself is licensed under the GNU General Public License, version 3
+VidFlow itself is licensed under the GNU General Public License, version 3
 (see LICENSE). It dynamically loads the following third-party components:
 
 1. VLC media player 3.0.21 (libvlc)
@@ -23,13 +23,13 @@ DeskFlow itself is licensed under the GNU General Public License, version 3
    Source:  https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-1.6.0-windows-x64.zip
 
 3. Microsoft .NET Framework 4.8
-   DeskFlow targets the .NET Framework 4.8 runtime that ships with supported
+   VidFlow targets the .NET Framework 4.8 runtime that ships with supported
    Windows 10/11 installations. It is a Microsoft system component and is not
-   redistributed inside DeskFlow.exe.
+   redistributed inside VidFlow.exe.
 
-The source code for DeskFlow is available at:
+The source code for VidFlow is available at:
 https://github.com/AchooLuv/DeskFlow
 
-VLC and libwebp are separate programs. DeskFlow invokes libvlc through its
+VLC and libwebp are separate programs. VidFlow invokes libvlc through its
 public C API and runs dwebp as a separate process. No warranty is provided;
 see the respective licenses for details.

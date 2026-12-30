@@ -5,7 +5,7 @@ using System.Reflection;
 using System.Text;
 using System.Windows.Forms;
 
-namespace DeskFlow
+namespace VidFlow
 {
     internal sealed class LicenseForm : Form
     {
@@ -72,19 +72,19 @@ namespace DeskFlow
         private void LoadText()
         {
             StringBuilder builder = new StringBuilder();
-            builder.AppendLine("DeskFlow 1.0.31");
+            builder.AppendLine("VidFlow 1.0.34");
             builder.AppendLine("Copyright © 2026 AchooLuv");
             builder.AppendLine();
-            builder.AppendLine("DeskFlow is free software under the GNU General Public License v3.");
-            builder.AppendLine("DeskFlow 以 GNU GPL v3 授权，源代码：https://github.com/AchooLuv/DeskFlow");
+            builder.AppendLine("VidFlow is free software under the GNU General Public License v3.");
+            builder.AppendLine("VidFlow 以 GNU GPL v3 授权，源代码：https://github.com/AchooLuv/DeskFlow");
             builder.AppendLine();
             builder.AppendLine("============================================================");
             builder.AppendLine();
-            builder.AppendLine(ReadResource("DeskFlow.THIRD-PARTY-NOTICES.txt"));
+            builder.AppendLine(ReadResource("VidFlow.THIRD-PARTY-NOTICES.txt"));
             builder.AppendLine();
             builder.AppendLine("============================================================");
             builder.AppendLine();
-            builder.AppendLine(ReadResource("DeskFlow.LICENSE.txt"));
+            builder.AppendLine(ReadResource("VidFlow.LICENSE.txt"));
             _text.Text = builder.ToString();
             _text.Select(0, 0);
         }
@@ -123,7 +123,7 @@ namespace DeskFlow
                 g.DrawRectangle(pen, 0, 0, ClientSize.Width - 1, ClientSize.Height - 1);
             TextRenderer.DrawText(g, "开源许可", Theme.H2, new Rectangle(24, 16, 300, 32), Theme.Text,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
-            TextRenderer.DrawText(g, "DeskFlow · GPL v3 · VLC 3.0.21 · libwebp 1.6.0", Theme.Small,
+            TextRenderer.DrawText(g, "VidFlow · GPL v3 · VLC 3.0.21 · libwebp 1.6.0", Theme.Small,
                 new Rectangle(24, 48, 500, 20), Theme.TextMuted,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
         }

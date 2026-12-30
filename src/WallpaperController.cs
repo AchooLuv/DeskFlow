@@ -8,7 +8,7 @@ using System.Windows.Forms;
 using Microsoft.Win32;
 using Timer = System.Windows.Forms.Timer;
 
-namespace DeskFlow
+namespace VidFlow
 {
     internal sealed class WallpaperController : IDisposable
     {
@@ -231,7 +231,7 @@ namespace DeskFlow
             Task.Run(delegate
             {
                 string temp = Path.Combine(Path.GetTempPath(),
-                    "DeskFlow-cover-" + Guid.NewGuid().ToString("N") + ".jpg");
+                    "VidFlow-cover-" + Guid.NewGuid().ToString("N") + ".jpg");
                 try
                 {
                     if (!player.TakeSnapshot(temp) || !File.Exists(temp)) return null;

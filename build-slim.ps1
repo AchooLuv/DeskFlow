@@ -1,3 +1,5 @@
+param([switch]$ForSetup)
+
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 Set-Location $root
@@ -9,14 +11,19 @@ $vlcSource = Join-Path $root '.cache\vlc\vlc-3.0.21'
 $dwebp = Join-Path $root 'assets\tools\dwebp.exe'
 $manifest = Join-Path $root 'assets\runtime-plugins-slim.txt'
 $framework = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319'
-$version = '1.0.31'
 
 foreach ($required in @($csc, (Join-Path $vlcSource 'libvlc.dll'), $dwebp, (Join-Path $root 'assets\app.ico'), $manifest)) {
   if (!(Test-Path $required)) { throw "Missing build dependency: $required" }
 }
 
 New-Item -ItemType Directory -Force $build | Out-Null
-if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
+if (Test-Path -LiteralPath $stage) {
+  $stageDir = Get-Item -LiteralPath $stage
+  if ($stageDir.FullName -ne $stage -or $stageDir.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+    throw "Unexpected staging directory: $($stageDir.FullName)"
+  }
+  Remove-Item -LiteralPath $stageDir.FullName -Recurse -Force
+}
 New-Item -ItemType Directory -Force (Join-Path $stage 'vlc'), (Join-Path $stage 'tools') | Out-Null
 
 Write-Host 'Staging slim VLC runtime...'
@@ -44,11 +51,19 @@ Copy-Item $dwebp (Join-Path $stage 'tools\dwebp.exe')
 $stageBytes = (Get-ChildItem $stage -Recurse -File | Measure-Object Length -Sum).Sum
 Write-Host ("Slim runtime: {0:N1} MB, {1} plugin files" -f ($stageBytes / 1MB), $pluginCount)
 
-Write-Host 'Creating slim embedded runtime zip...'
-if (Test-Path $runtimeZip) { Remove-Item $runtimeZip -Force }
-Add-Type -AssemblyName System.IO.Compression.FileSystem
-[IO.Compression.ZipFile]::CreateFromDirectory($stage, $runtimeZip, [IO.Compression.CompressionLevel]::Optimal, $false)
-Write-Host ("Runtime zip: {0:N1} MB" -f ((Get-Item $runtimeZip).Length / 1MB))
+$runtimeOptions = @('/define:SLIM_RUNTIME')
+$exeName = 'VidFlow-slim.exe'
+if ($ForSetup) {
+  $runtimeOptions = @('/define:INSTALLED_RUNTIME')
+  $exeName = 'VidFlow-installed.exe'
+} else {
+  Write-Host 'Creating slim embedded runtime zip...'
+  if (Test-Path $runtimeZip) { Remove-Item $runtimeZip -Force }
+  Add-Type -AssemblyName System.IO.Compression.FileSystem
+  [IO.Compression.ZipFile]::CreateFromDirectory($stage, $runtimeZip, [IO.Compression.CompressionLevel]::Optimal, $false)
+  Write-Host ("Runtime zip: {0:N1} MiB" -f ((Get-Item $runtimeZip).Length / 1MB))
+  $runtimeOptions += "/resource:$runtimeZip,VidFlow.Payload.runtime.zip"
+}
 
 $refs = @(
   'System.dll',
@@ -61,35 +76,14 @@ $refs = @(
 ) | ForEach-Object { '/r:' + (Join-Path $framework $_) }
 $sources = Get-ChildItem (Join-Path $root 'src\*.cs') | ForEach-Object { $_.FullName }
 
-Write-Host 'Compiling DeskFlow-slim.exe...'
-& $csc /nologo /target:winexe /platform:x64 /optimize+ /langversion:7.3 /codepage:65001 /define:SLIM_RUNTIME `
-  /out:build\DeskFlow-slim.exe /win32manifest:src\app.manifest /win32icon:assets\app.ico `
-  /resource:assets\app.ico,DeskFlow.AppIcon.ico `
-  /resource:LICENSE,DeskFlow.LICENSE.txt `
-  /resource:THIRD-PARTY-NOTICES.txt,DeskFlow.THIRD-PARTY-NOTICES.txt `
-  /resource:build\runtime-slim.zip,DeskFlow.Payload.runtime.zip `
-  @refs @sources
+Write-Host "Compiling $exeName..."
+$exe = Join-Path $build $exeName
+& $csc /nologo /target:winexe /platform:x64 /optimize+ /langversion:7.3 /codepage:65001 `
+  "/out:$exe" /win32manifest:src\app.manifest /win32icon:assets\app.ico `
+  /resource:assets\app.ico,VidFlow.AppIcon.ico `
+  /resource:LICENSE,VidFlow.LICENSE.txt `
+  /resource:THIRD-PARTY-NOTICES.txt,VidFlow.THIRD-PARTY-NOTICES.txt `
+  @runtimeOptions @refs @sources
 if ($LASTEXITCODE -ne 0) { throw "csc failed: $LASTEXITCODE" }
 
-$exe = Join-Path $build 'DeskFlow-slim.exe'
-Write-Host ("DeskFlow-slim.exe: {0:N1} MB" -f ((Get-Item $exe).Length / 1MB))
-
-Write-Host 'Creating slim portable release package...'
-$release = Join-Path $build 'release-slim'
-if (Test-Path $release) { Remove-Item $release -Recurse -Force }
-New-Item -ItemType Directory -Force $release | Out-Null
-Copy-Item $exe (Join-Path $release 'DeskFlow.exe')
-Copy-Item (Join-Path $root 'README.md') (Join-Path $release 'README.md')
-Copy-Item (Join-Path $root 'LICENSE') (Join-Path $release 'LICENSE')
-Copy-Item (Join-Path $root 'THIRD-PARTY-NOTICES.txt') (Join-Path $release 'THIRD-PARTY-NOTICES.txt')
-New-Item -ItemType Directory -Force (Join-Path $release 'docs') | Out-Null
-Copy-Item (Join-Path $root 'docs\screenshot.jpg') (Join-Path $release 'docs\screenshot.jpg')
-Copy-Item (Join-Path $root 'docs\screenshot-video.jpg') (Join-Path $release 'docs\screenshot-video.jpg')
-Copy-Item (Join-Path $root 'docs\screenshot-settings.jpg') (Join-Path $release 'docs\screenshot-settings.jpg')
-
-$portableZip = Join-Path $build ("DeskFlow-" + $version + "-slim-win64.zip")
-if (Test-Path $portableZip) { Remove-Item $portableZip -Force }
-[IO.Compression.ZipFile]::CreateFromDirectory($release, $portableZip, [IO.Compression.CompressionLevel]::Optimal, $false)
-Write-Host ("Portable zip: {0:N1} MB" -f ((Get-Item $portableZip).Length / 1MB))
-Get-FileHash $exe -Algorithm SHA256 | Format-List
-Get-FileHash $portableZip -Algorithm SHA256 | Format-List
+Write-Host ("{0}: {1:N2} MiB" -f $exeName, ((Get-Item $exe).Length / 1MB))

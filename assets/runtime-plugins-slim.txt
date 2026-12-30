@@ -1,4 +1,4 @@
-# DeskFlow slim VLC plugin set.
+# VidFlow slim VLC plugin set.
 # Paths are relative to the VLC "plugins" directory. Wildcards are allowed.
 # Keep this list focused on local video playback; do not add GUI, Lua,
 # visualization, streaming output or network-access plugins.

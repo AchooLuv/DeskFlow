@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 Set-Location $root
 $build = Join-Path $root 'build'
-$stage = Join-Path $build 'runtime-stage'
+$stage = Join-Path $build 'runtime-stage-full'
 $runtimeZip = Join-Path $build 'runtime.zip'
 $csc = Join-Path $root '.cache\roslyn\tools\csc.exe'
 $vlcSource = Join-Path $root '.cache\vlc\vlc-3.0.21'
@@ -42,35 +42,17 @@ $refs = @(
 ) | ForEach-Object { '/r:' + (Join-Path $framework $_) }
 $sources = Get-ChildItem (Join-Path $root 'src\*.cs') | ForEach-Object { $_.FullName }
 
-Write-Host 'Compiling DeskFlow.exe...'
+Write-Host 'Compiling VidFlow.exe...'
 & $csc /nologo /target:winexe /platform:x64 /optimize+ /langversion:7.3 /codepage:65001 `
-  /out:build\DeskFlow.exe /win32manifest:src\app.manifest /win32icon:assets\app.ico `
-  /resource:assets\app.ico,DeskFlow.AppIcon.ico `
-  /resource:LICENSE,DeskFlow.LICENSE.txt `
-  /resource:THIRD-PARTY-NOTICES.txt,DeskFlow.THIRD-PARTY-NOTICES.txt `
-  /resource:build\runtime.zip,DeskFlow.Payload.runtime.zip `
+  /out:build\VidFlow.exe /win32manifest:src\app.manifest /win32icon:assets\app.ico `
+  /resource:assets\app.ico,VidFlow.AppIcon.ico `
+  /resource:LICENSE,VidFlow.LICENSE.txt `
+  /resource:THIRD-PARTY-NOTICES.txt,VidFlow.THIRD-PARTY-NOTICES.txt `
+  /resource:build\runtime.zip,VidFlow.Payload.runtime.zip `
   @refs @sources
 if ($LASTEXITCODE -ne 0) { throw "csc failed: $LASTEXITCODE" }
 
-$exe = Join-Path $build 'DeskFlow.exe'
-Write-Host ("DeskFlow.exe: {0:N1} MB" -f ((Get-Item $exe).Length / 1MB))
+$exe = Join-Path $build 'VidFlow.exe'
+Write-Host ("VidFlow.exe: {0:N1} MB" -f ((Get-Item $exe).Length / 1MB))
 
-Write-Host 'Creating portable release package...'
-$release = Join-Path $build 'release'
-if (Test-Path $release) { Remove-Item $release -Recurse -Force }
-New-Item -ItemType Directory -Force $release | Out-Null
-Copy-Item $exe (Join-Path $release 'DeskFlow.exe')
-Copy-Item (Join-Path $root 'README.md') (Join-Path $release 'README.md')
-Copy-Item (Join-Path $root 'LICENSE') (Join-Path $release 'LICENSE')
-Copy-Item (Join-Path $root 'THIRD-PARTY-NOTICES.txt') (Join-Path $release 'THIRD-PARTY-NOTICES.txt')
-New-Item -ItemType Directory -Force (Join-Path $release 'docs') | Out-Null
-Copy-Item (Join-Path $root 'docs\screenshot.jpg') (Join-Path $release 'docs\screenshot.jpg')
-Copy-Item (Join-Path $root 'docs\screenshot-video.jpg') (Join-Path $release 'docs\screenshot-video.jpg')
-Copy-Item (Join-Path $root 'docs\screenshot-settings.jpg') (Join-Path $release 'docs\screenshot-settings.jpg')
-
-$portableZip = Join-Path $build 'DeskFlow-1.0.31-win64.zip'
-if (Test-Path $portableZip) { Remove-Item $portableZip -Force }
-[IO.Compression.ZipFile]::CreateFromDirectory($release, $portableZip, [IO.Compression.CompressionLevel]::Optimal, $false)
-Write-Host ("Portable zip: {0:N1} MB" -f ((Get-Item $portableZip).Length / 1MB))
 Get-FileHash $exe -Algorithm SHA256 | Format-List
-Get-FileHash $portableZip -Algorithm SHA256 | Format-List

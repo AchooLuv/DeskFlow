@@ -6,7 +6,7 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-namespace DeskFlow
+namespace VidFlow
 {
     internal sealed class VlcPlayer : IDisposable
     {
@@ -57,7 +57,7 @@ namespace DeskFlow
             if (_instance != IntPtr.Zero) return;
             Log.Info("VLC: 检查运行库");
             if (!File.Exists(Path.Combine(Runtime.VlcDir, "libvlc.dll")))
-                throw new FileNotFoundException("缺少 libvlc.dll，请重新运行 DeskFlow 以释放播放组件。");
+                throw new FileNotFoundException("缺少 libvlc.dll，请重新安装 VidFlow。");
 
             NativeMethods.SetDllDirectory(Runtime.VlcDir);
             Environment.SetEnvironmentVariable("VLC_PLUGIN_PATH", Runtime.PluginsDir);

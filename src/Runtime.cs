@@ -1,27 +1,31 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
+#if !INSTALLED_RUNTIME
 using System.IO.Compression;
 using System.Reflection;
 using System.Diagnostics;
 using System.Text;
+#endif
 
-namespace DeskFlow
+namespace VidFlow
 {
+#if !INSTALLED_RUNTIME
     internal sealed class RuntimeProgress
     {
         public int Percent;
         public string Message;
     }
+#endif
 
     internal static class Runtime
     {
+#if !INSTALLED_RUNTIME
 #if SLIM_RUNTIME
         public const string PayloadVersion = "vlc-3.0.21-slim2";
 #else
         public const string PayloadVersion = "vlc-3.0.21";
 #endif
-        public const string ResourceName = "DeskFlow.Payload.runtime.zip";
+        public const string ResourceName = "VidFlow.Payload.runtime.zip";
 
         private static string _baseDir;
 
@@ -34,10 +38,18 @@ namespace DeskFlow
         {
             get { return Path.Combine(DataDirectory, "runtime"); }
         }
+#endif
 
         public static string RuntimeDir
         {
-            get { return Path.Combine(RuntimeRoot, PayloadVersion); }
+            get
+            {
+#if INSTALLED_RUNTIME
+                return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "runtime");
+#else
+                return Path.Combine(RuntimeRoot, PayloadVersion);
+#endif
+            }
         }
 
         public static string VlcDir
@@ -55,6 +67,18 @@ namespace DeskFlow
             get { return Path.Combine(RuntimeDir, "tools", "dwebp.exe"); }
         }
 
+#if INSTALLED_RUNTIME
+        public static bool IsReady
+        {
+            get
+            {
+                return File.Exists(Path.Combine(VlcDir, "libvlc.dll"))
+                    && File.Exists(Path.Combine(VlcDir, "libvlccore.dll"))
+                    && Directory.Exists(PluginsDir)
+                    && File.Exists(WebpTool);
+            }
+        }
+#else
         public static string BaseDirectory
         {
             get
@@ -108,7 +132,7 @@ namespace DeskFlow
                 {
                     if (resource == null)
                     {
-                        error = "安装包中缺少播放引擎组件。请重新下载完整的 DeskFlow.exe。";
+                        error = "安装包中缺少播放引擎组件。请重新下载完整的 VidFlow.exe。";
                         return false;
                     }
 
@@ -121,7 +145,7 @@ namespace DeskFlow
                     Directory.CreateDirectory(tempRoot);
 
                     Report(progress, 1, "正在准备播放引擎…");
-                    string tempZip = Path.Combine(Path.GetTempPath(), "DeskFlow-runtime-" + processId + ".zip");
+                    string tempZip = Path.Combine(Path.GetTempPath(), "VidFlow-runtime-" + processId + ".zip");
                     using (FileStream file = new FileStream(tempZip, FileMode.Create, FileAccess.Write, FileShare.None))
                     {
                         byte[] buffer = new byte[128 * 1024];
@@ -210,9 +234,9 @@ namespace DeskFlow
                 + Environment.NewLine;
             string[] candidates = new string[]
             {
-                Path.Combine(Path.GetTempPath(), "DeskFlow-error.log"),
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DeskFlow-error.log"),
-                Path.Combine(BaseDirectory, "DeskFlow-error.log")
+                Path.Combine(Path.GetTempPath(), "VidFlow-error.log"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VidFlow-error.log"),
+                Path.Combine(BaseDirectory, "VidFlow-error.log")
             };
             foreach (string path in candidates)
             {
@@ -273,5 +297,6 @@ namespace DeskFlow
             }
             catch { }
         }
+#endif
     }
 }

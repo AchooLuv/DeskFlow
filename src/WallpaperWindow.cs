@@ -3,7 +3,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace DeskFlow
+namespace VidFlow
 {
     internal sealed class WallpaperWindow : Form
     {
@@ -267,42 +267,28 @@ namespace DeskFlow
             Rectangle bounds = ClientRectangle;
             using (LinearGradientBrush brush = new LinearGradientBrush(
                 new Rectangle(0, 0, Math.Max(1, bounds.Width), Math.Max(1, bounds.Height)),
-                Color.FromArgb(19, 25, 38), Color.FromArgb(9, 11, 16), 40f))
+                Theme.Card, Theme.Background, 40f))
             {
                 g.FillRectangle(brush, bounds);
             }
 
             using (SolidBrush glow = new SolidBrush(Color.FromArgb(18, Theme.Accent)))
                 g.FillEllipse(glow, bounds.Width * 0.55f, -bounds.Height * 0.25f, bounds.Width * 0.55f, bounds.Width * 0.55f);
-            using (SolidBrush glow = new SolidBrush(Color.FromArgb(12, Theme.Purple)))
+            using (SolidBrush glow = new SolidBrush(Color.FromArgb(12, Theme.FlowBlue)))
                 g.FillEllipse(glow, -bounds.Width * 0.15f, bounds.Height * 0.58f, bounds.Width * 0.5f, bounds.Width * 0.5f);
 
             int logo = Math.Max(36, bounds.Height / 16);
-            RectangleF logoRect = new RectangleF(bounds.Width / 2f - logo / 2f,
-                bounds.Height / 2f - logo - 16, logo, logo);
-            using (LinearGradientBrush brush = new LinearGradientBrush(logoRect, Theme.Accent, Theme.Purple, 45f))
-            using (GraphicsPath path = Theme.RoundedRect(logoRect, logo * 0.27f))
-                g.FillPath(brush, path);
-            using (SolidBrush white = new SolidBrush(Color.White))
-            {
-                float cx = logoRect.X + logo / 2f;
-                float cy = logoRect.Y + logo / 2f;
-                g.FillPolygon(white, new PointF[]
-                {
-                    new PointF(cx - logo * 0.1f, cy - logo * 0.16f),
-                    new PointF(cx - logo * 0.1f, cy + logo * 0.16f),
-                    new PointF(cx + logo * 0.18f, cy)
-                });
-            }
+            AppIcon.DrawLogo(g, new Rectangle((bounds.Width - logo) / 2,
+                bounds.Height / 2 - logo - 16, logo, logo));
 
             using (Font titleFont = new Font(Theme.UiFamily, Math.Max(12f, bounds.Height / 70f), FontStyle.Bold, GraphicsUnit.Point))
             {
-                TextRenderer.DrawText(g, "DeskFlow", titleFont,
-                    new Rectangle(0, (int)(bounds.Height / 2f + 10), bounds.Width, 40), Color.FromArgb(205, 225, 232, 245),
+                TextRenderer.DrawText(g, "VidFlow", titleFont,
+                    new Rectangle(0, (int)(bounds.Height / 2f + 10), bounds.Width, 40), Theme.Text,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.Top | TextFormatFlags.NoPadding);
             }
             TextRenderer.DrawText(g, "选择图片文件夹或视频，让桌面流动起来", Theme.Small,
-                new Rectangle(0, (int)(bounds.Height / 2f + 48), bounds.Width, 24), Color.FromArgb(145, 158, 175, 196),
+                new Rectangle(0, (int)(bounds.Height / 2f + 48), bounds.Width, 24), Theme.TextMuted,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.Top | TextFormatFlags.NoPadding);
         }
     }

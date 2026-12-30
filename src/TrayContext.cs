@@ -6,7 +6,7 @@ using System.Text;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-namespace DeskFlow
+namespace VidFlow
 {
     internal sealed class TrayContext : ApplicationContext
     {
@@ -38,7 +38,7 @@ namespace DeskFlow
         private DateTime _lastBatteryCheck = DateTime.MinValue;
 
         public static readonly uint TaskbarCreatedMessage = NativeMethods.RegisterWindowMessage("TaskbarCreated");
-        public static readonly uint ShowSettingsMessage = NativeMethods.RegisterWindowMessage("DeskFlow.ShowSettings");
+        public static readonly uint ShowSettingsMessage = NativeMethods.RegisterWindowMessage("VidFlow.ShowSettings");
 
         public bool IsExiting { get { return _exiting; } }
 
@@ -60,7 +60,7 @@ namespace DeskFlow
             _controller.Error += OnWallpaperError;
 
             _menu = new ContextMenuStrip();
-            _menu.BackColor = Color.FromArgb(24, 28, 38);
+            _menu.BackColor = Theme.Card;
             _menu.ForeColor = Theme.Text;
             _menu.ShowImageMargin = false;
             _menu.ShowCheckMargin = false;
@@ -68,7 +68,7 @@ namespace DeskFlow
             _menu.Renderer = new DarkMenuRenderer();
             _menu.Font = Theme.Body;
 
-            _openItem = CreateMenuItem("打开 DeskFlow", true);
+            _openItem = CreateMenuItem("打开 VidFlow", true);
             _openItem.Click += delegate { ShowSettings(); };
             _menu.Items.Add(_openItem);
             _menu.Items.Add(new ToolStripSeparator());
@@ -106,8 +106,8 @@ namespace DeskFlow
 
             _tray = new NotifyIcon
             {
-                Icon = AppIcon.Get(),
-                Text = "DeskFlow · 动态壁纸",
+                Icon = AppIcon.TrayIcon,
+                Text = "VidFlow · 动态壁纸",
                 Visible = true,
                 ContextMenuStrip = _menu
             };
@@ -211,6 +211,8 @@ namespace DeskFlow
             _saveTimer.Start();
         }
 
+        private const string AutoStartValueName = "VidFlow";
+
         private void EnsureAutoStart()
         {
             try
@@ -222,13 +224,13 @@ namespace DeskFlow
                     if (_settings.AutoStart)
                     {
                         string command = "\"" + Application.ExecutablePath + "\" --autostart";
-                        object current = key.GetValue("DeskFlow");
+                        object current = key.GetValue(AutoStartValueName);
                         if (!string.Equals(current as string, command, StringComparison.OrdinalIgnoreCase))
-                            key.SetValue("DeskFlow", command);
+                            key.SetValue(AutoStartValueName, command);
                     }
                     else
                     {
-                        if (key.GetValue("DeskFlow") != null) key.DeleteValue("DeskFlow", false);
+                        if (key.GetValue(AutoStartValueName) != null) key.DeleteValue(AutoStartValueName, false);
                     }
                 }
             }
@@ -304,7 +306,7 @@ namespace DeskFlow
         {
             string mode = _settings.Mode == "slideshow" ? "图片轮播" : (_settings.Mode == "video" ? "动态壁纸" : "未启用");
             if (_controller.IsPaused && _settings.Mode != "none") mode += " · 已暂停";
-            string text = "DeskFlow · " + mode;
+            string text = "VidFlow · " + mode;
             if (text.Length > 63) text = text.Substring(0, 60) + "…";
             if (_tray.Text != text) _tray.Text = text;
         }
@@ -370,7 +372,7 @@ namespace DeskFlow
                 try
                 {
                     _tray.Visible = true;
-                    _tray.ShowBalloonTip(3000, "DeskFlow", message, ToolTipIcon.Warning);
+                    _tray.ShowBalloonTip(3000, "VidFlow", message, ToolTipIcon.Warning);
                 }
                 catch { }
             }
@@ -478,7 +480,7 @@ namespace DeskFlow
             {
                 _owner = owner;
                 CreateParams cp = new CreateParams();
-                cp.Caption = "DeskFlow.Message";
+                cp.Caption = "VidFlow.Message";
                 cp.X = 0;
                 cp.Y = 0;
                 cp.Width = 0;
@@ -512,15 +514,15 @@ namespace DeskFlow
 
     internal sealed class DarkColorTable : ProfessionalColorTable
     {
-        public override Color ToolStripDropDownBackground { get { return Color.FromArgb(24, 28, 38); } }
-        public override Color ImageMarginGradientBegin { get { return Color.FromArgb(24, 28, 38); } }
-        public override Color ImageMarginGradientMiddle { get { return Color.FromArgb(24, 28, 38); } }
-        public override Color ImageMarginGradientEnd { get { return Color.FromArgb(24, 28, 38); } }
+        public override Color ToolStripDropDownBackground { get { return Theme.Card; } }
+        public override Color ImageMarginGradientBegin { get { return Theme.Card; } }
+        public override Color ImageMarginGradientMiddle { get { return Theme.Card; } }
+        public override Color ImageMarginGradientEnd { get { return Theme.Card; } }
         public override Color MenuBorder { get { return Theme.Border; } }
         public override Color MenuItemBorder { get { return Theme.AccentSoft; } }
-        public override Color MenuItemSelected { get { return Theme.CardHover; } }
-        public override Color MenuItemSelectedGradientBegin { get { return Theme.CardHover; } }
-        public override Color MenuItemSelectedGradientEnd { get { return Theme.CardHover; } }
+        public override Color MenuItemSelected { get { return Theme.AccentSoft; } }
+        public override Color MenuItemSelectedGradientBegin { get { return Theme.AccentSoft; } }
+        public override Color MenuItemSelectedGradientEnd { get { return Theme.AccentSoft; } }
         public override Color SeparatorDark { get { return Theme.BorderSoft; } }
         public override Color SeparatorLight { get { return Theme.BorderSoft; } }
     }
@@ -534,7 +536,7 @@ namespace DeskFlow
 
         protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
         {
-            e.TextColor = e.Item.Selected ? Theme.Text : (e.Item.Enabled ? Theme.TextMuted : Theme.TextDim);
+            e.TextColor = e.Item.Selected ? Theme.Accent : (e.Item.Enabled ? Theme.TextMuted : Theme.TextDim);
             base.OnRenderItemText(e);
         }
 

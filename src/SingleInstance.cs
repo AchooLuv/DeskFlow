@@ -3,11 +3,11 @@ using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Threading;
 
-namespace DeskFlow
+namespace VidFlow
 {
     internal static class SingleInstance
     {
-        private const string MutexName = "Local\\DeskFlow.SingleInstance";
+        private const string MutexName = "Local\\VidFlow.SingleInstance";
 
         public static Mutex Create(out bool createdNew)
         {
@@ -30,7 +30,7 @@ namespace DeskFlow
             catch (UnauthorizedAccessException)
             {
                 // An instance started with a different token is already running.
-                Log.Warn("检测到已有 DeskFlow 实例，当前进程将退出。");
+                Log.Warn("检测到已有 VidFlow 实例，当前进程将退出。");
                 createdNew = false;
                 return null;
             }

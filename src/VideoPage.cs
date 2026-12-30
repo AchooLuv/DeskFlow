@@ -4,7 +4,7 @@ using System.IO;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace DeskFlow
+namespace VidFlow
 {
     internal sealed class VideoPage : PageBase
     {

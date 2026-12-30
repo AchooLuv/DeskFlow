@@ -4,7 +4,7 @@ using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
 
-namespace DeskFlow
+namespace VidFlow
 {
     internal sealed class SettingsPage : PageBase
     {
@@ -88,7 +88,7 @@ namespace DeskFlow
             _switchModeRow = new SettingRow
             {
                 Title = "点击菜单直接切换壁纸",
-                Description = "关闭后点击只打开页面，由“应用为壁纸”切换"
+                Description = "关闭后仅切换页面"
             };
             _switchModeRow.Checked = settings.SwitchModeOnNavClick;
             _switchModeRow.CheckedChanged += delegate
@@ -139,11 +139,11 @@ namespace DeskFlow
 
             _aboutCard = Ui.Card(Theme.Background);
             Controls.Add(_aboutCard);
-            Label aboutTitle = Ui.Label("关于 DeskFlow", Theme.H3, Theme.Text, Theme.Card);
+            Label aboutTitle = Ui.Label("关于 VidFlow", Theme.H3, Theme.Text, Theme.Card);
             aboutTitle.SetBounds(18, 14, 220, 24);
             _aboutCard.Controls.Add(aboutTitle);
 
-            _versionLabel = Ui.Label("DeskFlow 1.0.31", Theme.BodyBold, Theme.Text, Theme.Card);
+            _versionLabel = Ui.Label("VidFlow 1.0.34", Theme.BodyBold, Theme.Text, Theme.Card);
             _versionLabel.SetBounds(18, 42, 240, 22);
             _aboutCard.Controls.Add(_versionLabel);
 
@@ -201,7 +201,7 @@ namespace DeskFlow
             _reset = new UiButton { Text = "恢复默认设置", Style = UiButtonStyle.Danger, Width = 128, Height = 36 };
             _reset.Click += delegate
             {
-                if (MessageBox.Show(FindForm(), "恢复默认设置会清除当前壁纸选择与任务栏设置，是否继续？", "DeskFlow",
+                if (MessageBox.Show(FindForm(), "恢复默认设置会清除当前壁纸选择与任务栏设置，是否继续？", "VidFlow",
                     MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
                 AppSettings defaults = new AppSettings();
                 _settings.Mode = defaults.Mode;

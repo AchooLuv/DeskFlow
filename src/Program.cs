@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using System.Windows.Forms;
 
-namespace DeskFlow
+namespace VidFlow
 {
     internal static class Program
     {
@@ -18,8 +18,8 @@ namespace DeskFlow
                 Log.Error("未处理的界面异常", e.Exception);
                 try
                 {
-                    MessageBox.Show("DeskFlow 遇到一个问题，但仍在运行。\n\n" + e.Exception.Message,
-                        "DeskFlow", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("VidFlow 遇到一个问题，但仍在运行。\n\n" + e.Exception.Message,
+                        "VidFlow", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
                 catch { }
             };
@@ -59,18 +59,26 @@ namespace DeskFlow
 
                 if (mutex == null || !createdNew)
                 {
-                    IntPtr existingWindow = NativeMethods.FindWindow(null, "DeskFlow.Message");
+                    IntPtr existingWindow = NativeMethods.FindWindow(null, "VidFlow.Message");
                     if (existingWindow != IntPtr.Zero)
                     {
                         TrayContext.SignalExistingInstance();
                         return;
                     }
-                    Log.Warn("检测到残留的单实例锁，但没有运行中的 DeskFlow 窗口，继续启动。");
+                    Log.Warn("检测到残留的单实例锁，但没有运行中的 VidFlow 窗口，继续启动。");
                 }
             }
 
             try
             {
+#if INSTALLED_RUNTIME
+                if (!Runtime.IsReady)
+                {
+                    MessageBox.Show("播放组件缺失，请重新运行 VidFlow 安装包。", "VidFlow",
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+#else
                 if (!Runtime.IsReady)
                 {
                     using (PrepareForm prepare = new PrepareForm())
@@ -79,14 +87,15 @@ namespace DeskFlow
                     }
                 }
                 Runtime.DeleteOldPayloads();
+#endif
 
-                Log.Info("DeskFlow 启动，版本 1.0.31");
+                Log.Info("VidFlow 启动，版本 1.0.34");
                 Application.Run(new TrayContext(startHidden));
             }
             catch (Exception ex)
             {
                 Log.Error("启动失败", ex);
-                MessageBox.Show("DeskFlow 启动失败：\n\n" + ex.Message + "\n\n日志：" + Log.LogPath, "DeskFlow",
+                MessageBox.Show("VidFlow 启动失败：\n\n" + ex.Message + "\n\n日志：" + Log.LogPath, "VidFlow",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally

@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Security.Principal;
 
-namespace DeskFlow
+namespace VidFlow
 {
     internal static class AppPaths
     {
@@ -15,12 +15,12 @@ namespace DeskFlow
             get
             {
                 if (!string.IsNullOrWhiteSpace(OverrideDirectory)) return OverrideDirectory;
-                string env = Environment.GetEnvironmentVariable("DESKFLOW_DATA_DIR");
+                string env = Environment.GetEnvironmentVariable("VIDFLOW_DATA_DIR");
                 if (!string.IsNullOrWhiteSpace(env)) return env;
                 if (_dataDirectory != null) return _dataDirectory;
 
                 string preferred = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DeskFlow");
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VidFlow");
                 if (CanWrite(preferred))
                 {
                     _dataDirectory = preferred;
@@ -35,14 +35,14 @@ namespace DeskFlow
                     try { sid = WindowsIdentity.GetCurrent().User.Value; } catch { }
                     string userFallback = Path.Combine(
                         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                        "DeskFlow-" + sid);
+                        "VidFlow-" + sid);
                     if (CanWrite(userFallback))
                     {
                         _dataDirectory = userFallback;
                     }
                     else
                     {
-                        _dataDirectory = Path.Combine(Path.GetTempPath(), "DeskFlow");
+                        _dataDirectory = Path.Combine(Path.GetTempPath(), "VidFlow");
                     }
                     Log.Warn("本地应用数据目录不可写，改用 " + _dataDirectory);
                 }
@@ -55,12 +55,12 @@ namespace DeskFlow
             get
             {
                 if (!string.IsNullOrWhiteSpace(OverrideDirectory)) return OverrideDirectory;
-                string env = Environment.GetEnvironmentVariable("DESKFLOW_DATA_DIR");
+                string env = Environment.GetEnvironmentVariable("VIDFLOW_DATA_DIR");
                 if (!string.IsNullOrWhiteSpace(env)) return env;
                 if (_settingsDirectory != null) return _settingsDirectory;
 
                 string preferred = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DeskFlow");
+                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "VidFlow");
                 if (CanWrite(preferred))
                 {
                     _settingsDirectory = preferred;

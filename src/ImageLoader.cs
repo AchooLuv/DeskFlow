@@ -9,7 +9,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace DeskFlow
+namespace VidFlow
 {
     internal static class ImageLoader
     {
@@ -156,7 +156,7 @@ namespace DeskFlow
                 }
 
                 string temp = Path.Combine(Path.GetTempPath(),
-                    "DeskFlow-webp-" + Guid.NewGuid().ToString("N") + ".bmp");
+                    "VidFlow-webp-" + Guid.NewGuid().ToString("N") + ".bmp");
                 try
                 {
                     ProcessStartInfo info = new ProcessStartInfo

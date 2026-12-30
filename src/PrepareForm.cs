@@ -1,13 +1,15 @@
+#if !INSTALLED_RUNTIME
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace DeskFlow
+namespace VidFlow
 {
     internal sealed class PrepareForm : Form
     {
+        private const int DesignWidth = 520;
         private readonly ThinProgressBar _progress;
         private readonly UiButton _retry;
         private readonly UiButton _exit;
@@ -18,10 +20,14 @@ namespace DeskFlow
 
         public PrepareForm()
         {
-            Text = "DeskFlow";
+            SuspendLayout();
+            Text = "VidFlow";
+            Icon = AppIcon.Get();
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.CenterScreen;
-            ClientSize = new Size(520, 300);
+            AutoScaleDimensions = new SizeF(96f, 96f);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            ClientSize = new Size(DesignWidth, 300);
             BackColor = Theme.Background;
             DoubleBuffered = true;
             ShowInTaskbar = true;
@@ -65,6 +71,7 @@ namespace DeskFlow
                 Close();
             };
             Controls.Add(_exit);
+            ResumeLayout();
 
             Shown += delegate { StartPrepare(); };
             FormClosing += delegate(object sender, FormClosingEventArgs e)
@@ -145,54 +152,52 @@ namespace DeskFlow
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.Clear(Theme.Background);
 
-            Theme.DrawGlowEllipse(g, new RectangleF(-120, -160, 420, 360), Theme.Accent);
-            Theme.DrawGlowEllipse(g, new RectangleF(300, 130, 360, 300), Theme.Purple);
+            // Keep custom drawing aligned with the DPI-scaled WinForms controls.
+            float scale = (float)ClientSize.Width / DesignWidth;
+            int Px(int value) => (int)Math.Round(value * scale);
+            Rectangle Rect(int x, int y, int width, int height) => new Rectangle(Px(x), Px(y), Px(width), Px(height));
+
+            Theme.DrawGlowEllipse(g, Rect(-120, -160, 420, 360), Theme.Accent);
+            Theme.DrawGlowEllipse(g, Rect(300, 130, 360, 300), Theme.FlowBlue);
 
             RectangleF card = new RectangleF(1, 1, ClientSize.Width - 2, ClientSize.Height - 2);
-            using (SolidBrush brush = new SolidBrush(Color.FromArgb(248, 18, 22, 30)))
-                Theme.FillRounded(g, brush, card, 16f);
+            using (SolidBrush brush = new SolidBrush(Color.FromArgb(248, Theme.CardSoft)))
+                Theme.FillRounded(g, brush, card, 16f * scale);
             using (Pen pen = new Pen(Theme.Border, 1f))
-                Theme.DrawRounded(g, pen, card, 16f);
+                Theme.DrawRounded(g, pen, card, 16f * scale);
 
-            RectangleF logoRect = new RectangleF(44, 40, 56, 56);
-            using (LinearGradientBrush brush = new LinearGradientBrush(logoRect, Theme.Accent, Theme.Purple, 45f))
-            using (GraphicsPath path = Theme.RoundedRect(logoRect, 15f))
-                g.FillPath(brush, path);
-            using (SolidBrush brush = new SolidBrush(Color.White))
-            {
-                float cx = 72;
-                float cy = 68;
-                g.FillPolygon(brush, new PointF[]
-                {
-                    new PointF(cx - 6, cy - 12), new PointF(cx - 6, cy + 12), new PointF(cx + 14, cy)
-                });
-            }
+            Rectangle logo = Rect(44, 40, 56, 56);
+            AppIcon.DrawLogo(g, logo);
 
-            TextRenderer.DrawText(g, "DeskFlow", Theme.H1, new Rectangle(116, 40, 340, 34), Theme.Text,
-                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
-            TextRenderer.DrawText(g, "动态壁纸引擎", Theme.Small, new Rectangle(118, 72, 340, 20), Theme.TextMuted,
-                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+            const string subtitle = "视频壁纸 · 图片轮播";
+            const TextFormatFlags flags = TextFormatFlags.SingleLine | TextFormatFlags.NoPadding;
+            int titleHeight = TextRenderer.MeasureText(g, Text, Theme.H1, Size.Empty, flags).Height;
+            int subtitleHeight = TextRenderer.MeasureText(g, subtitle, Theme.Small, Size.Empty, flags).Height;
+            int titleY = logo.Top + (logo.Height - titleHeight - subtitleHeight) / 2;
+            TextRenderer.DrawText(g, Text, Theme.H1, new Point(Px(116), titleY), Theme.Text, flags);
+            TextRenderer.DrawText(g, subtitle, Theme.Small, new Point(Px(118), titleY + titleHeight), Theme.TextMuted, flags);
 
-            TextRenderer.DrawText(g, "首次启动需要释放播放组件", Theme.BodyBold, new Rectangle(44, 124, 430, 24), Theme.Text,
+            TextRenderer.DrawText(g, "首次启动需要释放播放组件", Theme.BodyBold, Rect(44, 124, 430, 24), Theme.Text,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
             TextRenderer.DrawText(g, "只会进行一次，约需数秒。之后启动无需等待。", Theme.Small,
-                new Rectangle(44, 148, 430, 22), Theme.TextMuted,
+                Rect(44, 148, 430, 22), Theme.TextMuted,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
 
-            TextRenderer.DrawText(g, _status, Theme.Small, new Rectangle(44, 208, 432, 22),
+            TextRenderer.DrawText(g, _status, Theme.Small, Rect(44, 208, 432, 22),
                 _error == null ? Theme.TextMuted : Theme.Danger,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
 
             if (_error != null)
             {
-                TextRenderer.DrawText(g, Theme.Ellipsis(_error, Theme.Tiny, 420), Theme.Tiny,
-                    new Rectangle(44, 228, 420, 18), Theme.TextDim,
+                TextRenderer.DrawText(g, Theme.Ellipsis(_error, Theme.Tiny, Px(420)), Theme.Tiny,
+                    Rect(44, 228, 420, 18), Theme.TextDim,
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
             }
 
             TextRenderer.DrawText(g, "VLC 3.0.21  ·  libwebp 1.6.0", Theme.Tiny,
-                new Rectangle(44, 272, 240, 18), Theme.TextDim,
+                Rect(44, 272, 240, 18), Theme.TextDim,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
         }
     }
 }
+#endif

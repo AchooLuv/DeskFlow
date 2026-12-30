@@ -3,7 +3,7 @@ using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
 
-namespace DeskFlow
+namespace VidFlow
 {
     internal sealed class MainForm : Form
     {
@@ -43,7 +43,7 @@ namespace DeskFlow
             _settings = settings;
             _controller = controller;
 
-            Text = "DeskFlow";
+            Text = "VidFlow";
             Icon = AppIcon.Get();
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.CenterScreen;
@@ -66,11 +66,11 @@ namespace DeskFlow
             _logo = new LogoControl { Location = new Point(18, 11), Width = 32, Height = 32 };
             _titleBar.Controls.Add(_logo);
 
-            _brand = Ui.Label("DeskFlow", Theme.H3, Theme.Text, Theme.Background);
+            _brand = Ui.Label("VidFlow", Theme.H3, Theme.Text, Theme.Background);
             _brand.SetBounds(60, 8, 160, 24);
             _titleBar.Controls.Add(_brand);
 
-            _brandSub = Ui.Label("动态壁纸引擎", Theme.Tiny, Theme.TextDim, Theme.Background);
+            _brandSub = Ui.Label("视频壁纸 · 图片轮播", Theme.Tiny, Theme.TextDim, Theme.Background);
             _brandSub.SetBounds(60, 29, 160, 18);
             _titleBar.Controls.Add(_brandSub);
 
@@ -143,7 +143,7 @@ namespace DeskFlow
             _statusPerf.SetBounds(12, 78, 158, 18);
             _statusCard.Controls.Add(_statusPerf);
 
-            _version = Ui.Label("v1.0.31  ·  主显示器", Theme.Tiny, Theme.TextDim, Theme.Sidebar);
+            _version = Ui.Label("v1.0.34  ·  主显示器", Theme.Tiny, Theme.TextDim, Theme.Sidebar);
             _version.SetBounds(16, 0, 180, 18);
             _sidebar.Controls.Add(_version);
 
@@ -234,7 +234,7 @@ namespace DeskFlow
                 if (_controller.DesktopAttachFailed && !_attachWarned)
                 {
                     _attachWarned = true;
-                    ShowToast("壁纸窗口未能挂载到桌面，请重启 DeskFlow 或 Explorer 后重试。", true);
+                    ShowToast("壁纸窗口未能挂载到桌面，请重启 VidFlow 或 Explorer 后重试。", true);
                 }
             };
             Resize += delegate

@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace DeskFlow
+namespace VidFlow
 {
     internal static class DpiAwareness
     {

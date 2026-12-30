@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 100 100">
+  <title>VidFlow</title>
+  <defs>
+    <linearGradient id="right" gradientUnits="userSpaceOnUse" x1="90" y1="15" x2="52" y2="83">
+      <stop stop-color="#A1B6FF"/>
+      <stop offset=".45" stop-color="#6685FA"/>
+      <stop offset="1" stop-color="#594ADC"/>
+    </linearGradient>
+    <linearGradient id="left" gradientUnits="userSpaceOnUse" x1="12" y1="20" x2="61" y2="78">
+      <stop stop-color="#ABFFE9"/>
+      <stop offset=".42" stop-color="#39E3C7"/>
+      <stop offset="1" stop-color="#367EF2"/>
+    </linearGradient>
+    <linearGradient id="play" gradientUnits="userSpaceOnUse" x1="44" y1="24" x2="60" y2="45">
+      <stop stop-color="#DDFFF1"/>
+      <stop offset="1" stop-color="#73DFF2"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#right)" d="M42 85C47 80 51 74 55 66L74 28C79 18 86 14 93 14C96 14 98 17 96 20L69 72C65 80 59 85 50 85Z"/>
+  <path fill="url(#left)" d="M9 20H17C23 20 27 23 30 28L51 64C55 71 60 75 67 75C62 82 57 85 49 85H43C36 85 31 82 27 75L5 27C3 23 5 20 9 20Z"/>
+  <path fill="url(#play)" d="M44 25C44 23 46 22 48 23L63 32C65 33 65 36 63 37L48 46C46 47 44 46 44 44Z"/>
+</svg>

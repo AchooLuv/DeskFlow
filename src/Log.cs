@@ -4,7 +4,7 @@ using System.IO;
 using System.Text;
 using System.Threading;
 
-namespace DeskFlow
+namespace VidFlow
 {
     internal static class Log
     {
@@ -17,7 +17,7 @@ namespace DeskFlow
         {
             Thread worker = new Thread(WriteLoop);
             worker.IsBackground = true;
-            worker.Name = "DeskFlow.Log";
+            worker.Name = "VidFlow.Log";
             worker.Start();
         }
 
@@ -30,11 +30,11 @@ namespace DeskFlow
                 {
                     string dir = AppPaths.DataDirectory;
                     Directory.CreateDirectory(dir);
-                    _path = Path.Combine(dir, "DeskFlow.log");
+                    _path = Path.Combine(dir, "VidFlow.log");
                 }
                 catch
                 {
-                    _path = Path.Combine(Path.GetTempPath(), "DeskFlow.log");
+                    _path = Path.Combine(Path.GetTempPath(), "VidFlow.log");
                 }
                 return _path;
             }

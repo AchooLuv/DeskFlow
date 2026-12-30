@@ -5,7 +5,7 @@ using System.IO;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace DeskFlow
+namespace VidFlow
 {
     internal sealed class SlideshowPage : PageBase
     {
@@ -174,7 +174,7 @@ namespace DeskFlow
             _statusTitle.SetBounds(18, 16, 420, 24);
             _actionCard.Controls.Add(_statusTitle);
 
-            _statusDetail = Ui.Label("选择一个文件夹，DeskFlow 会自动识别 JPG、PNG、WebP 等图片。", Theme.Small, Theme.TextMuted, Theme.Card);
+            _statusDetail = Ui.Label("选择一个文件夹，VidFlow 会自动识别 JPG、PNG、WebP 等图片。", Theme.Small, Theme.TextMuted, Theme.Card);
             _statusDetail.SetBounds(18, 40, 440, 22);
             _statusDetail.AutoEllipsis = true;
             _actionCard.Controls.Add(_statusDetail);
@@ -270,7 +270,7 @@ namespace DeskFlow
                 _statusTitle.Text = ready ? "已选择图片文件夹" : "尚未启用图片轮播";
                 _statusDetail.Text = ready
                     ? "点击“应用轮播”开始轮播。"
-                    : "选择一个文件夹，DeskFlow 会自动识别 JPG、PNG、WebP 等图片。";
+                    : "选择一个文件夹，VidFlow 会自动识别 JPG、PNG、WebP 等图片。";
                 _pause.Text = "暂停轮播";
             }
             else if (!hasFolder)

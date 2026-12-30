@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
 
-namespace DeskFlow
+namespace VidFlow
 {
     internal static class TaskbarTransparency
     {
@@ -125,7 +125,7 @@ namespace DeskFlow
                     {
                         _opacityOriginal = key.GetValue(OpacityValue);
                         _opacityExisted = _opacityOriginal != null;
-                        // 0 is DeskFlow's own transparent value. Do not restore
+                        // 0 is VidFlow's own transparent value. Do not restore
                         // it as the user's original value after a restart/crash.
                         if (_opacityExisted && Convert.ToInt32(_opacityOriginal) == 0)
                         {
