@@ -143,7 +143,8 @@ namespace VidFlow
             aboutTitle.SetBounds(18, 14, 220, 24);
             _aboutCard.Controls.Add(aboutTitle);
 
-            _versionLabel = Ui.Label("VidFlow 1.0.34", Theme.BodyBold, Theme.Text, Theme.Card);
+            string version = typeof(SettingsPage).Assembly.GetName().Version.ToString(3);
+            _versionLabel = Ui.Label("当前版本 v" + version, Theme.BodyBold, Theme.Text, Theme.Card);
             _versionLabel.SetBounds(18, 42, 240, 22);
             _aboutCard.Controls.Add(_versionLabel);
 
@@ -155,9 +156,10 @@ namespace VidFlow
             _platformLabel.SetBounds(18, 86, 360, 22);
             _aboutCard.Controls.Add(_platformLabel);
 
+            const string repositoryAddress = "github.com/AchooLuv/VidFlow";
             _link = new LinkLabel
             {
-                Text = "github.com/AchooLuv/VidFlow",
+                Text = repositoryAddress,
                 Font = Theme.Small,
                 LinkColor = Theme.AccentHover,
                 ActiveLinkColor = Color.White,
@@ -168,7 +170,7 @@ namespace VidFlow
             _link.SetBounds(18, 108, 300, 22);
             _link.LinkClicked += delegate
             {
-                try { Process.Start(new ProcessStartInfo("https://github.com/AchooLuv/VidFlow") { UseShellExecute = true }); }
+                try { Process.Start(new ProcessStartInfo("https://" + repositoryAddress) { UseShellExecute = true }); }
                 catch { }
             };
             _aboutCard.Controls.Add(_link);
