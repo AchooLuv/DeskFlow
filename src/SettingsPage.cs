@@ -157,7 +157,7 @@ namespace VidFlow
 
             _link = new LinkLabel
             {
-                Text = "github.com/AchooLuv/DeskFlow",
+                Text = "github.com/AchooLuv/VidFlow",
                 Font = Theme.Small,
                 LinkColor = Theme.AccentHover,
                 ActiveLinkColor = Color.White,
@@ -168,7 +168,7 @@ namespace VidFlow
             _link.SetBounds(18, 108, 300, 22);
             _link.LinkClicked += delegate
             {
-                try { Process.Start(new ProcessStartInfo("https://github.com/AchooLuv/DeskFlow") { UseShellExecute = true }); }
+                try { Process.Start(new ProcessStartInfo("https://github.com/AchooLuv/VidFlow") { UseShellExecute = true }); }
                 catch { }
             };
             _aboutCard.Controls.Add(_link);

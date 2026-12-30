@@ -28,7 +28,7 @@ VidFlow itself is licensed under the GNU General Public License, version 3
    redistributed inside VidFlow.exe.
 
 The source code for VidFlow is available at:
-https://github.com/AchooLuv/DeskFlow
+https://github.com/AchooLuv/VidFlow
 
 VLC and libwebp are separate programs. VidFlow invokes libvlc through its
 public C API and runs dwebp as a separate process. No warranty is provided;

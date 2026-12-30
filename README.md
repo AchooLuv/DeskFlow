@@ -45,7 +45,7 @@ VidFlow 是一个**免费、开源、轻量的 Windows 10/11 动态壁纸引擎*
 
 ## 下载与安装
 
-从 [GitHub Releases](https://github.com/AchooLuv/DeskFlow/releases) 下载并运行对应版本的 **`VidFlow-v<版本号>-Setup.exe`**。
+从 [GitHub Releases](https://github.com/AchooLuv/VidFlow/releases) 下载并运行对应版本的 **`VidFlow-v<版本号>-Setup.exe`**。
 
 - 默认安装到 `%LOCALAPPDATA%\Programs\VidFlow`，无需管理员权限。开始菜单会添加快捷方式，桌面快捷方式可选。
 - 安装包内含 VLC 和 WebP 解码组件，支持离线安装。首次启动无需再解压播放组件。

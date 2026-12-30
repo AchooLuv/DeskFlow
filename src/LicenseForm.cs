@@ -76,7 +76,7 @@ namespace VidFlow
             builder.AppendLine("Copyright © 2026 AchooLuv");
             builder.AppendLine();
             builder.AppendLine("VidFlow is free software under the GNU General Public License v3.");
-            builder.AppendLine("VidFlow 以 GNU GPL v3 授权，源代码：https://github.com/AchooLuv/DeskFlow");
+            builder.AppendLine("VidFlow 以 GNU GPL v3 授权，源代码：https://github.com/AchooLuv/VidFlow");
             builder.AppendLine();
             builder.AppendLine("============================================================");
             builder.AppendLine();
